@@ -42,4 +42,36 @@ class UserController extends Controller
         return view('list_user', $data);
 
     }
+        public function edit($id){
+    $user = UserModel::findOrFail($id);
+    $kelas = $this->kelasModel->getKelas();
+
+    return view('edit_user', [
+        'title' => 'Edit User',
+        'user' => $user,
+        'kelas' => $kelas
+    ]);
+}
+
+public function update(Request $request, $id){
+    $request->validate([
+        'nama' => 'required',
+        'nim' => 'required',
+        'kelas_id' => 'required',
+    ]);
+
+    $user = UserModel::findOrFail($id);
+    $user->update([
+        'nama' => $request->input('nama'),
+        'nim' => $request->input('nim'),
+        'kelas_id' => $request->input('kelas_id'), // FIXED here
+    ]);
+
+    return redirect()->to('/user')->with('success','Data Berhasil diperbarui');
+}
+    public function destroy($id){ 
+        $user = UserModel::findOrFail($id); 
+        $user -> delete(); 
+        return redirect()->to('/user')->with('success', 'Data Berhasil Dihapus');
+    }
 }
